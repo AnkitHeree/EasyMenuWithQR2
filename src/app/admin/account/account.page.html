@@ -1,0 +1,22 @@
+<h1 class="h4">Change password</h1>
+
+@if (message()) {
+<div class="alert py-2" [class.alert-danger]="failed()" [class.alert-success]="!failed()">
+  {{ message() }}
+</div>
+}
+
+<form #f="ngForm" (ngSubmit)="save(f)" class="d-grid gap-3" style="max-width: 420px">
+
+  <input class="form-control" type="password" name="current" ngModel required placeholder="Current password">
+
+  <input class="form-control" type="password" name="next" ngModel required minlength="8"
+    placeholder="New password (8+ characters)">
+
+  <input class="form-control" type="password" name="again" ngModel required placeholder="Repeat new password">
+
+  <button type="submit" class="btn btn-primary" [disabled]="f.invalid">
+    Change password
+  </button>
+
+</form>

@@ -1,0 +1,249 @@
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Menu items</h1>
+
+  <button
+    type="button"
+    class="btn btn-primary btn-sm"
+    (click)="add()"
+    [disabled]="!categories().length">
+    <i class="bi bi-plus-lg"></i> Add
+  </button>
+</div>
+
+@if (message()) {
+  <div class="alert alert-danger py-2">
+    {{ message() }}
+  </div>
+}
+
+@if (loaded() && !categories().length) {
+  <div class="alert alert-info">
+    Add a <a routerLink="/admin/categories">category</a> first.
+  </div>
+}
+
+@if (form(); as i) {
+  <form
+    #f="ngForm"
+    (ngSubmit)="save()"
+    class="card card-body mb-3">
+
+    <div class="row g-2">
+
+      <div class="col-md-6">
+        <label class="form-label">Name</label>
+
+        <input
+          class="form-control"
+          name="name"
+          [(ngModel)]="i.itemName"
+          required
+          maxlength="120">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Category</label>
+
+        <select
+          class="form-select"
+          name="category"
+          [(ngModel)]="i.categoryId"
+          required>
+
+          @for (c of categories(); track c.categoryId) {
+            <option [ngValue]="c.categoryId">
+              {{ c.categoryName }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label">Price (₹)</label>
+
+        <input
+          class="form-control"
+          type="number"
+          name="price"
+          [(ngModel)]="i.price"
+          required
+          min="0"
+          step="0.01">
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label">Discount price</label>
+
+        <input
+          class="form-control"
+          type="number"
+          name="discount"
+          [(ngModel)]="i.discountPrice"
+          min="0"
+          step="0.01">
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label">Unit</label>
+
+        <input
+          class="form-control"
+          name="unit"
+          [(ngModel)]="i.unit"
+          maxlength="30"
+          placeholder="500 g, 1 plate">
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label">Display order</label>
+
+        <input
+          class="form-control"
+          type="number"
+          name="order"
+          [(ngModel)]="i.displayOrder"
+          required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Food type</label>
+
+        <select
+          class="form-select"
+          name="foodType"
+          [(ngModel)]="i.foodType">
+
+          <option [ngValue]="null">Not marked</option>
+          <option value="veg">Veg</option>
+          <option value="nonveg">Non-veg</option>
+          <option value="egg">Contains egg</option>
+
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Description</label>
+
+        <textarea
+          class="form-control"
+          name="description"
+          [(ngModel)]="i.description"
+          maxlength="500">
+        </textarea>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Image</label>
+
+        <app-image-input [(url)]="i.imageUrl" />
+      </div>
+
+      <div class="col-12 d-flex flex-wrap gap-3">
+
+        <label class="form-check">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            name="available"
+            [(ngModel)]="i.isAvailable">
+          Available
+        </label>
+
+        <label class="form-check">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            name="featured"
+            [(ngModel)]="i.isFeatured">
+          Featured
+        </label>
+
+        <label class="form-check">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            name="active"
+            [(ngModel)]="i.isActive">
+          Active
+        </label>
+
+      </div>
+
+      <div class="col-12">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="f.invalid">
+          Save
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-link"
+          (click)="form.set(null)">
+          Cancel
+        </button>
+      </div>
+
+    </div>
+  </form>
+}
+
+<ul class="list-group">
+
+  @for (i of list(); track i.itemId) {
+    <li class="list-group-item d-flex align-items-center gap-2">
+
+      @if (i.imageUrl) {
+        <img
+          [src]="i.imageUrl"
+          alt=""
+          class="thumb rounded">
+      }
+
+      <div class="me-auto">
+
+        <div>
+          {{ i.itemName }}
+
+          @if (!i.isActive) {
+            <span class="badge text-bg-secondary">Hidden</span>
+          }
+
+          @if (!i.isAvailable) {
+            <span class="badge text-bg-warning">Sold out</span>
+          }
+        </div>
+
+        <div class="small text-body-secondary">
+          {{ categoryName(i.categoryId) }} · ₹{{ i.discountPrice ?? i.price }}
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="edit(i)"
+        aria-label="Edit">
+        <i class="bi bi-pencil"></i>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger"
+        (click)="remove(i)"
+        aria-label="Delete">
+        <i class="bi bi-trash"></i>
+      </button>
+
+    </li>
+  }
+  @empty {
+    <li class="list-group-item text-body-secondary">
+      No items yet.
+    </li>
+  }
+
+</ul>

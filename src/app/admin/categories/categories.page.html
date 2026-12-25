@@ -1,0 +1,132 @@
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4 mb-0">Categories</h1>
+
+  <button
+    type="button"
+    class="btn btn-primary btn-sm"
+    (click)="add()">
+    <i class="bi bi-plus-lg"></i> Add
+  </button>
+</div>
+
+@if (message()) {
+  <div class="alert alert-danger py-2">
+    {{ message() }}
+  </div>
+}
+
+@if (form(); as c) {
+  <form
+    #f="ngForm"
+    (ngSubmit)="save()"
+    class="card card-body mb-3">
+
+    <div class="row g-2">
+
+      <div class="col-md-8">
+        <label class="form-label">Name</label>
+
+        <input
+          class="form-control"
+          name="name"
+          [(ngModel)]="c.categoryName"
+          required
+          maxlength="80">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Display order</label>
+
+        <input
+          class="form-control"
+          type="number"
+          name="order"
+          [(ngModel)]="c.displayOrder"
+          required>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Image</label>
+
+        <app-image-input [(url)]="c.imageUrl" />
+      </div>
+
+      <div class="col-12 form-check ms-2">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="on"
+          name="on"
+          [(ngModel)]="c.isActive">
+
+        <label class="form-check-label" for="on">
+          Active
+        </label>
+      </div>
+
+      <div class="col-12">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="f.invalid">
+          Save
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-link"
+          (click)="form.set(null)">
+          Cancel
+        </button>
+      </div>
+
+    </div>
+  </form>
+}
+
+<ul class="list-group">
+
+  @for (c of list(); track c.categoryId) {
+    <li class="list-group-item d-flex align-items-center gap-2">
+
+      @if (c.imageUrl) {
+        <img
+          [src]="c.imageUrl"
+          alt=""
+          class="thumb rounded">
+      }
+
+      <span class="me-auto">
+        {{ c.categoryName }}
+
+        @if (!c.isActive) {
+          <span class="badge text-bg-secondary">
+            Hidden
+          </span>
+        }
+      </span>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="edit(c)"
+        aria-label="Edit">
+        <i class="bi bi-pencil"></i>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger"
+        (click)="remove(c)"
+        aria-label="Delete">
+        <i class="bi bi-trash"></i>
+      </button>
+
+    </li>
+  } @empty {
+    <li class="list-group-item text-body-secondary">
+      No categories yet.
+    </li>
+  }
+
+</ul>

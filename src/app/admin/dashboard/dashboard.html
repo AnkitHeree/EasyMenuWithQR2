@@ -1,0 +1,91 @@
+<h1 class="h4">Dashboard</h1>
+
+@if (message()) {
+  <div class="alert alert-danger">
+    {{ message() }}
+  </div>
+}
+
+@if (needsShop()) {
+  <div class="alert alert-info">
+    Start by creating your
+    <a routerLink="/admin/shop">shop profile</a>.
+  </div>
+}
+
+@if (shop(); as s) {
+  <p>
+    {{ s.shopName }}
+
+    <span
+      class="badge"
+      [class.text-bg-success]="online(s)"
+      [class.text-bg-secondary]="!online(s)">
+      {{ online(s) ? 'Menu online' : 'Menu offline' }}
+    </span>
+  </p>
+}
+
+@if (shop()?.isBlocked) {
+  <div class="alert alert-danger">
+    Your menu is blocked. Please contact support.
+  </div>
+}
+@else if (shop()?.planExpiresOn; as end) {
+  <div class="alert alert-info py-2">
+    Plan valid till {{ end }}.
+  </div>
+}
+
+@if (data(); as d) {
+
+  <div class="row g-2 mb-3">
+
+    @for (
+      c of [
+        ['Categories', d.categories],
+        ['Items', d.items],
+        ['Active items', d.activeItems],
+        ['Inactive items', d.inactiveItems]
+      ];
+      track c[0]
+    ) {
+      <div class="col-6 col-md-3">
+        <div class="card card-body">
+
+          <div class="text-body-secondary small">
+            {{ c[0] }}
+          </div>
+
+          <div class="h3 mb-0">
+            {{ c[1] }}
+          </div>
+
+        </div>
+      </div>
+    }
+
+  </div>
+
+  <h2 class="h6">Recently added</h2>
+
+  <ul class="list-group">
+
+    @for (i of d.recent; track i.itemId) {
+      <li class="list-group-item d-flex justify-content-between">
+
+        <span>{{ i.itemName }}</span>
+
+        <span>₹{{ i.price }}</span>
+
+      </li>
+    }
+    @empty {
+      <li class="list-group-item text-body-secondary">
+        No items yet.
+      </li>
+    }
+
+  </ul>
+
+}

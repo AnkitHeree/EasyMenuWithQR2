@@ -1,0 +1,12 @@
+/* Bootstrap does the styling. Only what it lacks goes here. */
+.thumb { width: 56px; height: 56px; object-fit: cover; }
+.chips { overflow-x: auto; white-space: nowrap; }
+@media print {
+  .no-print { display: none !important; }
+}
+/* Food marks: coloured dot in a square */
+.food { display: inline-block; width: 14px; height: 14px; border: 2px solid; position: relative; vertical-align: -2px; }
+.food::after { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: currentColor; }
+.food.veg { color: #198754; }
+.food.nonveg { color: #a52a2a; }
+.food.egg { color: #d99000; }
